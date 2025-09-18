@@ -10,11 +10,7 @@ import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
-import com.hdr.customsenderplug.receiver.ReceiverApm;
-import com.hdr.customsenderplug.receiver.ReceiverApmPod;
-import com.hdr.customsenderplug.receiver.ReceiverDb;
-import com.hdr.customsenderplug.receiver.ReceiverInfra;
-import com.hdr.customsenderplug.receiver.ReceiverK8s;
+import com.hdr.customsenderplug.receiver.UnifiedWebhookReceiver;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -40,58 +36,24 @@ public class CustomSenderPlugApplication {
 	// 	return srb;
 	// }
 	@Bean
-    public ServletRegistrationBean<ReceiverInfra> ReceiverInfraServletRegistrationBean() {
+    public ServletRegistrationBean<UnifiedWebhookReceiver> unifiedWebhookReceiverRegistrationBean() {
 		log.info("Config file \n" + config.toString());
 
-        ServletRegistrationBean<ReceiverInfra> srb = new ServletRegistrationBean<>();
-        final ReceiverInfra servlet = new ReceiverInfra();
+        ServletRegistrationBean<UnifiedWebhookReceiver> srb = new ServletRegistrationBean<>();
+        final UnifiedWebhookReceiver servlet = new UnifiedWebhookReceiver();
         beanFactory.autowireBean(servlet);
         srb.setServlet(servlet);
-        srb.setUrlMappings(Arrays.asList(config.getString("webhook.server.infra.uri", "/webhook_infra")));
-        return srb;
-    }
-	@Bean
-    public ServletRegistrationBean<ReceiverApm> ReceiverApmServletRegistrationBean() {
-		log.info("Config file \n" + config.toString());
-
-        ServletRegistrationBean<ReceiverApm> srb = new ServletRegistrationBean<>();
-        final ReceiverApm servlet = new ReceiverApm();
-        beanFactory.autowireBean(servlet);
-        srb.setServlet(servlet);
-        srb.setUrlMappings(Arrays.asList(config.getString("webhook.server.apm.uri", "/webhook_apm")));
-        return srb;
-    }
-    @Bean
-    public ServletRegistrationBean<ReceiverApmPod> ReceiverApmPodServletRegistrationBean() {
-		log.info("Config file \n" + config.toString());
-
-        ServletRegistrationBean<ReceiverApmPod> srb = new ServletRegistrationBean<>();
-        final ReceiverApmPod servlet = new ReceiverApmPod();
-        beanFactory.autowireBean(servlet);
-        srb.setServlet(servlet);
-        srb.setUrlMappings(Arrays.asList(config.getString("webhook.server.apmpod.uri", "/webhook_apmpod")));
-        return srb;
-    }
-	@Bean
-    public ServletRegistrationBean<ReceiverDb> ReceiverDbServletRegistrationBean() {
-		log.info("Config file \n" + config.toString());
-
-        ServletRegistrationBean<ReceiverDb> srb = new ServletRegistrationBean<>();
-        final ReceiverDb servlet = new ReceiverDb();
-        beanFactory.autowireBean(servlet);
-        srb.setServlet(servlet);
-        srb.setUrlMappings(Arrays.asList(config.getString("webhook.server.db.uri", "/webhook_db")));
-        return srb;
-    }
-	@Bean
-    public ServletRegistrationBean<ReceiverK8s> ReceiverK8sServletRegistrationBean() {
-		log.info("Config file \n" + config.toString());
-
-        ServletRegistrationBean<ReceiverK8s> srb = new ServletRegistrationBean<>();
-        final ReceiverK8s servlet = new ReceiverK8s();
-        beanFactory.autowireBean(servlet);
-        srb.setServlet(servlet);
-        srb.setUrlMappings(Arrays.asList(config.getString("webhook.server.k8s.uri", "/webhook_k8s")));
+        
+        // 모든 웹훅 엔드포인트를 통합 리시버에 매핑
+        srb.setUrlMappings(Arrays.asList(
+            config.getString("webhook.server.infra.uri", "/webhook_infra"),
+            config.getString("webhook.server.apm.uri", "/webhook_apm"),
+            config.getString("webhook.server.apmpod.uri", "/webhook_apmpod"),
+            config.getString("webhook.server.db.uri", "/webhook_db"),
+            config.getString("webhook.server.k8s.uri", "/webhook_k8s")
+        ));
+        
+        log.info("Unified webhook receiver registered with endpoints: {}", srb.getUrlMappings());
         return srb;
     }
 

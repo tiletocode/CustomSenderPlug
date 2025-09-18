@@ -6,10 +6,38 @@ import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 
+import com.hdr.customsenderplug.processor.MessageProcessor;
+
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class FilePrinter {
+
+    /**
+     * 타입 기반 통합 파일 출력 메소드
+     */
+    public void printByType(WebhookDto dto, MessageProcessor.ProcessingType type) throws IOException {
+        switch (type) {
+            case INFRA:
+                printInfra(dto);
+                break;
+            case APM:
+                printApm(dto);
+                break;
+            case APM_POD:
+                printApmPod(dto);
+                break;
+            case DB:
+                printDb(dto);
+                break;
+            case K8S:
+                printK8s(dto);
+                break;
+            default:
+                log.warn("Unsupported processing type: {}", type);
+                throw new IllegalArgumentException("Unsupported processing type: " + type);
+        }
+    }
 
     public void printInfra(WebhookDto dto) throws IOException {
         Config config = Config.getConfig();

@@ -11,12 +11,20 @@ import javax.servlet.http.HttpServletResponse;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.hdr.customsenderplug.Config;
 import com.hdr.customsenderplug.FilePrinter;
 import com.hdr.customsenderplug.WebhookDto;
+import com.hdr.customsenderplug.processor.MessageProcessor;
 
 import lombok.extern.slf4j.Slf4j;
 
+/**
+ * @deprecated 이 클래스는 더 이상 사용되지 않습니다. 
+ * UnifiedWebhookReceiver를 사용하세요.
+ * 
+ * 기존 ReceiverInfra 클래스는 UnifiedWebhookReceiver로 통합되었습니다.
+ * 모든 웹훅 처리 로직이 하나의 클래스에서 관리되어 유지보수성이 향상되었습니다.
+ */
+@Deprecated
 @Slf4j
 @Service
 public class ReceiverInfra extends HttpServlet {
@@ -34,8 +42,6 @@ public class ReceiverInfra extends HttpServlet {
 	protected void doPost(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
 
-		Config config = Config.getConfig();
-
 		StringBuffer jb = new StringBuffer();
 		String line = null;
 		try {
@@ -51,47 +57,13 @@ public class ReceiverInfra extends HttpServlet {
 		ObjectMapper om = new ObjectMapper();
 		WebhookDto dto = om.readValue(requestBody, WebhookDto.class);
 
-		// null check
-		String nullReplace = config.getString("webhook.message.nullreplace", "empty_value");
-		if (dto.getLevel() == null) {
-			dto.setLevel(nullReplace);
-		}
-		if (dto.getOname() == null) {
-			dto.setOname(nullReplace);
-		}
-		if (dto.getMessage() == null) {
-			dto.setMessage(nullReplace);
-		}
-		// 메시지가 빈 로그는 Title -> Message
-		if (dto.getMessage().equals("")) {
-			dto.setMessage(dto.getTitle());
-			if (dto.getTitle().startsWith("LOG")) {
-				dto.setMessage(dto.getMessage().replace("LOG", "LOG:"));
-			}
-		}
-
-		String message = dto.getMessage();
-		int idx = message.indexOf(config.getString("webhook.message.seperator", "@"));
-		if ( idx > 0 ) {
-			// seperator 뒤에 문자열 검출 시 hostname컬럼 치환
-			String msgWithoutLabel = message.substring(0, idx);
-			String label = message.substring(idx + 1);
-
-			dto.setOname(label);
-			dto.setMessage(msgWithoutLabel);
-		}
-
-		// Warning -> Major
-		if (dto.getLevel().equals("Warning")) {
-			dto.setLevel(config.getString("webhook.message.warnreplace", "Major"));
-		}
-
-		//제품 별 메시지그룹 설정
-		dto.setMsgGroup(config.getString("webhook.group.infra", "WHATAP_INFRA"));
+		// 새로운 MessageProcessor를 사용하여 메시지 가공
+		MessageProcessor processor = new MessageProcessor();
+		WebhookDto processedDto = processor.processMessage(dto, MessageProcessor.ProcessingType.INFRA);
 		
 		try {
 			FilePrinter printer = new FilePrinter();
-			printer.printInfra(dto);
+			printer.printInfra(processedDto);
 		} catch (IOException e) {
 			log.error("File writing failed in ReceiverInfra: {}", e.getMessage(), e);
 			// HTTP 응답은 정상적으로 처리 (파일 쓰기 실패가 webhook 응답에 영향주지 않도록)
