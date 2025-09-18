@@ -7,14 +7,14 @@ public class StringUtilsTest {
 
     @Test
     public void testRoundDecimalNumbers() {
-        // 테스트 케이스 1: 소숫점 숫자가 포함된 문자열 (기본 설정)
+        // 테스트 케이스 1: 소숫점 숫자가 포함된 문자열 (decimal.places=0)
         String input1 = "CPU 사용률이 85.678%입니다.";
-        String expected1 = "CPU 사용률이 85.7%입니다.";
+        String expected1 = "CPU 사용률이 86%입니다."; // decimal.places=0이므로 정수로 반올림
         assertEquals(expected1, StringUtils.roundDecimalNumbers(input1));
 
-        // 테스트 케이스 2: 여러 소숫점 숫자가 포함된 문자열 (기본 설정)
+        // 테스트 케이스 2: 여러 소숫점 숫자가 포함된 문자열 (decimal.places=0)
         String input2 = "메모리: 12.345GB, 디스크: 67.89%";
-        String expected2 = "메모리: 12.3GB, 디스크: 67.9%";
+        String expected2 = "메모리: 12GB, 디스크: 68%"; // decimal.places=0이므로 정수로 반올림
         assertEquals(expected2, StringUtils.roundDecimalNumbers(input2));
 
         // 테스트 케이스 3: 소숫점 숫자가 없는 문자열
@@ -22,17 +22,17 @@ public class StringUtilsTest {
         String expected3 = "정수만 있습니다: 100, 200";
         assertEquals(expected3, StringUtils.roundDecimalNumbers(input3));
 
-        // 테스트 케이스 4: 소숫점 이하가 한 자리인 경우
+        // 테스트 케이스 4: 소숫점 이하가 한 자리인 경우 (decimal.places=0)
         String input4 = "값: 12.3";
-        String expected4 = "값: 12.3";
+        String expected4 = "값: 12"; // decimal.places=0이므로 정수로 반올림
         assertEquals(expected4, StringUtils.roundDecimalNumbers(input4));
 
         // 테스트 케이스 5: null 입력
         assertNull(StringUtils.roundDecimalNumbers(null));
 
-        // 테스트 케이스 6: 반올림이 필요한 경우
+        // 테스트 케이스 6: 반올림이 필요한 경우 (decimal.places=0)
         String input6 = "온도: 23.56도, 습도: 45.78%";
-        String expected6 = "온도: 23.6도, 습도: 45.8%";
+        String expected6 = "온도: 24도, 습도: 46%"; // decimal.places=0이므로 정수로 반올림
         assertEquals(expected6, StringUtils.roundDecimalNumbers(input6));
     }
 

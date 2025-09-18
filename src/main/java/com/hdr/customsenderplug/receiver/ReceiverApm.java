@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hdr.customsenderplug.Config;
 import com.hdr.customsenderplug.FilePrinter;
+import com.hdr.customsenderplug.StringUtils;
 import com.hdr.customsenderplug.WebhookDto;
 
 import lombok.extern.slf4j.Slf4j;
@@ -71,6 +72,14 @@ public class ReceiverApm extends HttpServlet {
 		}
 
 		String message = dto.getMessage();
+		
+		// byte 단위로 보이는 큰 숫자를 GB/MB로 변환
+		if (message != null) {
+			message = StringUtils.convertBytesToGB(message);
+			message = StringUtils.convertBytesToMB(message);
+			dto.setMessage(message);
+		}
+		
 		int idx = message.indexOf(config.getString("webhook.message.seperator", "@"));
 		if ( idx > 0 ) {
 			// seperator 뒤에 문자열 검출 시 hostname컬럼 치환

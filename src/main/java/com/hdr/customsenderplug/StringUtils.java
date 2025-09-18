@@ -81,4 +81,66 @@ public class StringUtils {
 
         return result.toString();
     }
+
+    /**
+     * 메시지에서 byte 단위 숫자를 GB로 변환
+     * 소수점은 유지하고, 최종 반올림은 FilePrinter에서 처리
+     * 
+     * @param text 처리할 문자열
+     * @return byte가 GB로 변환된 문자열
+     */
+    public static String convertBytesToGB(String text) {
+        if (text == null) {
+            return null;
+        }
+
+        // byte 단위로 보이는 큰 숫자 패턴 찾기 (GB 문자 앞의 큰 숫자)
+        // 1073741824 이상의 숫자를 byte로 간주하고 GB로 변환 (1GB = 1073741824 bytes)
+        Pattern pattern = Pattern.compile("(\\d{10,})GB");
+        Matcher matcher = pattern.matcher(text);
+
+        StringBuffer result = new StringBuffer();
+        DecimalFormat df = new DecimalFormat("#.#"); // 소수점 1자리까지 유지
+
+        while (matcher.find()) {
+            long bytes = Long.parseLong(matcher.group(1));
+            double gb = bytes / 1073741824.0; // 1GB = 1024^3 bytes
+            String converted = df.format(gb) + "GB";
+            matcher.appendReplacement(result, converted);
+        }
+        matcher.appendTail(result);
+
+        return result.toString();
+    }
+
+    /**
+     * 메시지에서 byte 단위 숫자를 MB로 변환
+     * 소수점은 유지하고, 최종 반올림은 FilePrinter에서 처리
+     * 
+     * @param text 처리할 문자열
+     * @return byte가 MB로 변환된 문자열
+     */
+    public static String convertBytesToMB(String text) {
+        if (text == null) {
+            return null;
+        }
+
+        // byte 단위로 보이는 큰 숫자 패턴 찾기 (MB 문자 앞의 큰 숫자)
+        // 1048576 이상의 숫자를 byte로 간주하고 MB로 변환 (1MB = 1048576 bytes)
+        Pattern pattern = Pattern.compile("(\\d{7,})MB");
+        Matcher matcher = pattern.matcher(text);
+
+        StringBuffer result = new StringBuffer();
+        DecimalFormat df = new DecimalFormat("#.#"); // 소수점 1자리까지 유지
+
+        while (matcher.find()) {
+            long bytes = Long.parseLong(matcher.group(1));
+            double mb = bytes / 1048576.0; // 1MB = 1024² bytes = 1,048,576 bytes
+            String converted = df.format(mb) + "MB";
+            matcher.appendReplacement(result, converted);
+        }
+        matcher.appendTail(result);
+
+        return result.toString();
+    }
 }
