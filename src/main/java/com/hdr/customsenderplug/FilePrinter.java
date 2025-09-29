@@ -113,7 +113,7 @@ public class FilePrinter {
         outFormat = StringUtils.replace(outFormat, "#group", dto.getMsgGroup());
 
         // 메시지에서 소숫점 숫자를 반올림 처리
-        String processedMessage = StringUtils.roundDecimalNumbers(dto.getMessage());
+        String processedMessage = StringUtils.roundDecimalNumbers(dto.getMessage(), dto.getMetricValue());    
         outFormat = StringUtils.replace(outFormat, "#message", processedMessage);
 
         outFormat = StringUtils.replace(outFormat, "#time", StringUtils.formatDate(dto.getTime(),

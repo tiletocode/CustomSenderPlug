@@ -31,10 +31,10 @@ public class StringUtils {
      * @param text 처리할 문자열
      * @return 소숫점 숫자가 반올림된 문자열
      */
-    public static String roundDecimalNumbers(String text) {
+    public static String roundDecimalNumbers(String text, String metricValue) {
         Config config = Config.getConfig();
         int decimalPlaces = config.getInt("webhook.message.decimal.places", 1);
-        return roundDecimalNumbers(text, decimalPlaces);
+        return roundDecimalNumbers(text, metricValue, decimalPlaces);
     }
 
     /**
@@ -44,7 +44,7 @@ public class StringUtils {
      * @param decimalPlaces 소숫점 자리수 (0-9)
      * @return 소숫점 숫자가 반올림된 문자열
      */
-    public static String roundDecimalNumbers(String text, int decimalPlaces) {
+    public static String roundDecimalNumbers(String text, String metricValue, int decimalPlaces) {
         if (text == null) {
             return null;
         }
@@ -54,7 +54,7 @@ public class StringUtils {
         }
 
         // 소숫점을 포함한 숫자 패턴: 정수부.소수부
-        Pattern pattern = Pattern.compile("\\d+\\.\\d+");
+        Pattern pattern = Pattern.compile(metricValue);
         Matcher matcher = pattern.matcher(text);
 
         StringBuffer result = new StringBuffer();
@@ -84,7 +84,7 @@ public class StringUtils {
 
     /**
      * 메시지에서 byte 단위 숫자를 GB로 변환
-     * 소수점은 유지하고, 최종 반올림은 FilePrinter에서 처리
+     * 소수점 처리는 webhook.message.decimal.places 설정값을 따름
      * 
      * @param text 처리할 문자열
      * @return byte가 GB로 변환된 문자열
@@ -94,13 +94,28 @@ public class StringUtils {
             return null;
         }
 
+        Config config = Config.getConfig();
+        int decimalPlaces = config.getInt("webhook.message.decimal.places", 1);
+
         // byte 단위로 보이는 큰 숫자 패턴 찾기 (GB 문자 앞의 큰 숫자)
         // 1073741824 이상의 숫자를 byte로 간주하고 GB로 변환 (1GB = 1073741824 bytes)
         Pattern pattern = Pattern.compile("(\\d{10,})GB");
         Matcher matcher = pattern.matcher(text);
 
         StringBuffer result = new StringBuffer();
-        DecimalFormat df = new DecimalFormat("#.#"); // 소수점 1자리까지 유지
+        
+        // 동적으로 DecimalFormat 패턴 생성
+        String formatPattern;
+        if (decimalPlaces == 0) {
+            formatPattern = "#"; // 정수로 표시
+        } else {
+            StringBuilder patternBuilder = new StringBuilder("#.");
+            for (int i = 0; i < decimalPlaces; i++) {
+                patternBuilder.append("#");
+            }
+            formatPattern = patternBuilder.toString();
+        }
+        DecimalFormat df = new DecimalFormat(formatPattern);
 
         while (matcher.find()) {
             long bytes = Long.parseLong(matcher.group(1));
@@ -115,7 +130,7 @@ public class StringUtils {
 
     /**
      * 메시지에서 byte 단위 숫자를 MB로 변환
-     * 소수점은 유지하고, 최종 반올림은 FilePrinter에서 처리
+     * 소수점 처리는 webhook.message.decimal.places 설정값을 따름
      * 
      * @param text 처리할 문자열
      * @return byte가 MB로 변환된 문자열
@@ -125,13 +140,28 @@ public class StringUtils {
             return null;
         }
 
+        Config config = Config.getConfig();
+        int decimalPlaces = config.getInt("webhook.message.decimal.places", 1);
+
         // byte 단위로 보이는 큰 숫자 패턴 찾기 (MB 문자 앞의 큰 숫자)
         // 1048576 이상의 숫자를 byte로 간주하고 MB로 변환 (1MB = 1048576 bytes)
         Pattern pattern = Pattern.compile("(\\d{7,})MB");
         Matcher matcher = pattern.matcher(text);
 
         StringBuffer result = new StringBuffer();
-        DecimalFormat df = new DecimalFormat("#.#"); // 소수점 1자리까지 유지
+        
+        // 동적으로 DecimalFormat 패턴 생성
+        String formatPattern;
+        if (decimalPlaces == 0) {
+            formatPattern = "#"; // 정수로 표시
+        } else {
+            StringBuilder patternBuilder = new StringBuilder("#.");
+            for (int i = 0; i < decimalPlaces; i++) {
+                patternBuilder.append("#");
+            }
+            formatPattern = patternBuilder.toString();
+        }
+        DecimalFormat df = new DecimalFormat(formatPattern);
 
         while (matcher.find()) {
             long bytes = Long.parseLong(matcher.group(1));
